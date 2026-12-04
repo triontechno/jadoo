@@ -4,6 +4,10 @@
 //! intentionally not represented as an LLM: model inference remains a separate
 //! replaceable component.
 
+mod memory;
+
+pub use memory::{Memory, MemoryStore};
+
 use std::path::PathBuf;
 
 use jadoo_core::{AssistantRequest, AssistantResponse, PermissionSet, ResponseStatus};

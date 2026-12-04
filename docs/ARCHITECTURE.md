@@ -19,7 +19,7 @@ The language model is one component in this system. It is not the authority for 
 | Vision | Image embeddings and visual matching | Separate encoder/index interface |
 | Retrieval | File metadata, document, and visual search | Search adapters returning verified records |
 | Tool runtime | Executes supported operations | Explicit registry, dispatcher, and authorization |
-| Memory | Conversation context and approved preferences | Separate, user-controlled storage |
+| Memory | User-approved notes | Opt-in local file store with explicit save/list/forget operations |
 | OS integration | LUX services and host APIs | Narrow platform adapters |
 
 ## Request lifecycle
@@ -32,7 +32,7 @@ The language model is one component in this system. It is not the authority for 
 6. Request per-invocation confirmation for mutating operations.
 7. Return an `AssistantResponse` containing only verified results.
 
-The first implementation uses a text-oriented tool input contract. The `jadoo-assistant` crate now recognizes a small set of explicit file-search phrases, dispatches only to the registered `files.search` tool, and returns verified artifacts with request correlation. Unsupported requests fail closed with a clarification response. This deterministic parser is not a language model and does not yet understand arbitrary natural language. Voice, model inference, vision, and OS adapters remain separate future components.
+The repository now includes an interactive Rust CLI. It can dispatch supported filename-search requests through the existing permission-aware runtime and optionally invoke a local GGUF model through a directly spawned `llama.cpp` `llama-cli` process for informational responses. This is inference integration only: it does not train or ship model weights. The first implementation uses a text-oriented tool input contract. The `jadoo-assistant` crate now recognizes a small set of explicit file-search phrases, dispatches only to the registered `files.search` tool, and returns verified artifacts with request correlation. Unsupported requests fail closed with a clarification response. This deterministic parser is not a language model and does not yet understand arbitrary natural language. Persistent memory is now implemented as an opt-in local store in `jadoo-assistant`, with explicit remember/list/forget operations and tests. Voice, semantic vision, and native LUX OS adapters remain future components. The optional local-model path is an early inference adapter and is not yet connected to structured tool selection.
 
 ## Tool runtime
 
@@ -66,7 +66,7 @@ Initial target: **100M–300M parameters**, with **8 GB RAM** as the minimum har
 
 The language model must remain replaceable. Visual discovery requires a dedicated image encoder and index; the language model alone is not expected to identify image contents reliably.
 
-Model training, tokenizer selection, inference backend, quantization format, and model file format remain open decisions until benchmarked.
+Model training, tokenizer selection, quantization policy, and model evaluation remain open decisions until benchmarked. The CLI currently accepts a user-supplied GGUF model and delegates inference to an installed `llama.cpp` executable.
 
 ## Binary and ternary computing
 
@@ -79,7 +79,7 @@ JADOO preserves binary compatibility at hardware, device, storage, and operating
 3. **Local search:** first bounded filename-search adapter. Implemented in this milestone; content and visual indexing remain future work.
 4. **Assistant orchestration:** implemented a deterministic text intent parser and request runtime for bounded file-name search. This is a narrow baseline, not general natural-language understanding or an LLM.
 5. **Model integration:** add a replaceable inference interface and evaluate candidate models.
-6. **Vision and voice:** independent visual retrieval and speech adapters.
+6. **Vision and voice:** independent visual retrieval and speech adapters. Persistent memory has a tested opt-in local implementation.
 7. **LUX integration:** native service boundaries and permission integration.
 
 ## Non-goals for this milestone

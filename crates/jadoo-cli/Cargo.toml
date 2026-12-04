@@ -1,0 +1,18 @@
+[package]
+name = "jadoo"
+description = "Interactive local command-line assistant for JADOO."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "jadoo"
+path = "src/main.rs"
+
+[dependencies]
+jadoo-core = { path = "../jadoo-core" }
+jadoo-assistant = { path = "../jadoo-assistant" }
+
+[lints]
+workspace = true
