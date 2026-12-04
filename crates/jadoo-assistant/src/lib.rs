@@ -7,7 +7,7 @@
 use std::path::PathBuf;
 
 use jadoo_core::{
-    AssistantRequest, AssistantResponse, Capability, InputSource, PermissionSet,
+    AssistantRequest, AssistantResponse, Capability, PermissionSet,
     ResponseStatus,
 };
 use jadoo_tools::{LocalFileSearch, ToolInput, ToolRegistry, ToolRun};
@@ -44,7 +44,7 @@ pub fn understand_text(text: &str) -> Intent {
         if lower.starts_with(prefix) {
             let query = normalized[prefix.len()..]
                 .trim()
-                .trim_matches(['"', '\''])
+                .trim_matches(|character| character == '"' || character == '\'')
                 .trim();
             if !query.is_empty() {
                 return Intent::SearchFiles {
@@ -140,6 +140,7 @@ impl AssistantRuntime {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use jadoo_core::InputSource;
     use std::{
         fs,
         sync::atomic::{AtomicU64, Ordering},
@@ -210,7 +211,7 @@ mod tests {
         assert_eq!(response.artifacts[0].name, "JohnSmile.png");
         assert_eq!(
             response.artifacts[0].location,
-            directory.0.join("JohnSmile.png").to_string_lossy()
+            directory.0.join("JohnSmile.png").to_string_lossy().into_owned()
         );
     }
 
