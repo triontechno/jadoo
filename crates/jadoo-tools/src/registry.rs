@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, btree_map::Entry};
 
 use jadoo_core::{
     Artifact, AuthorizationDecision, AuthorizationError, PermissionSet, ToolDescriptor,
@@ -60,11 +60,13 @@ impl ToolRegistry {
 
     pub fn register(&mut self, tool: impl Tool + 'static) -> Result<(), ToolError> {
         let descriptor = tool.descriptor();
-        if self.tools.contains_key(&descriptor.id) {
-            return Err(ToolError::DuplicateTool(descriptor.id));
+        match self.tools.entry(descriptor.id.clone()) {
+            Entry::Vacant(entry) => {
+                entry.insert(Box::new(tool));
+                Ok(())
+            }
+            Entry::Occupied(_) => Err(ToolError::DuplicateTool(descriptor.id)),
         }
-        self.tools.insert(descriptor.id.clone(), Box::new(tool));
-        Ok(())
     }
 
     #[must_use]
