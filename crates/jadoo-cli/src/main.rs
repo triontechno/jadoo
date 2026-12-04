@@ -31,9 +31,14 @@ fn run() -> Result<(), String> {
             30,
         )?),
         (Some(_), false) => {
-            return Err("a search root was supplied without --allow-read; no filesystem access granted".to_owned());
+            return Err(
+                "a search root was supplied without --allow-read; no filesystem access granted"
+                    .to_owned(),
+            );
         }
-        (None, true) => return Err("--allow-read requires an explicit --root directory".to_owned()),
+        (None, true) => {
+            return Err("--allow-read requires an explicit --root directory".to_owned());
+        }
         (None, false) => None,
     };
 
@@ -64,7 +69,9 @@ fn run() -> Result<(), String> {
         request_number += 1;
         if matches!(understand_text(text), Intent::SearchFiles { .. }) {
             let Some(runtime) = &runtime else {
-                println!("JADOO> File search is disabled. Restart with --root <directory> --allow-read.");
+                println!(
+                    "JADOO> File search is disabled. Restart with --root <directory> --allow-read."
+                );
                 continue;
             };
             let request = AssistantRequest {
@@ -76,7 +83,11 @@ fn run() -> Result<(), String> {
             println!("JADOO> {}", response.message);
             if response.status == ResponseStatus::Completed {
                 for artifact in response.artifacts {
-                    println!("  {}  ({})", artifact.location, artifact.media_type.as_deref().unwrap_or("unknown type"));
+                    println!(
+                        "  {}  ({})",
+                        artifact.location,
+                        artifact.media_type.as_deref().unwrap_or("unknown type")
+                    );
                 }
             }
             continue;
@@ -87,7 +98,9 @@ fn run() -> Result<(), String> {
                 Ok(answer) => println!("JADOO> {answer}"),
                 Err(error) => println!("JADOO> Local model failed: {error}"),
             },
-            None => println!("JADOO> I can search filenames when enabled. General AI responses need a local model; configure --model <GGUF-file>."),
+            None => println!(
+                "JADOO> I can search filenames when enabled. General AI responses need a local model; configure --model <GGUF-file>."
+            ),
         }
     }
 
@@ -119,8 +132,12 @@ fn parse_args() -> Result<Config, String> {
                 config.llama_cli = PathBuf::from(value);
             }
             "--help" | "-h" => {
-                println!("Usage: jadoo [--root DIR --allow-read] [--model FILE.gguf] [--llama-cli PATH]");
-                println!("File search is limited to the explicit root. Mutating tools are not enabled.");
+                println!(
+                    "Usage: jadoo [--root DIR --allow-read] [--model FILE.gguf] [--llama-cli PATH]"
+                );
+                println!(
+                    "File search is limited to the explicit root. Mutating tools are not enabled."
+                );
                 std::process::exit(0);
             }
             other => return Err(format!("unknown argument: {other}; use --help")),
@@ -140,9 +157,15 @@ fn parse_args() -> Result<Config, String> {
     Ok(config)
 }
 
-fn ask_local_model(llama_cli: &std::path::Path, model: &std::path::Path, user_text: &str) -> Result<String, String> {
+fn ask_local_model(
+    llama_cli: &std::path::Path,
+    model: &std::path::Path,
+    user_text: &str,
+) -> Result<String, String> {
     let prompt = format!(
-        "You are JADOO, a concise local computer assistant. Answer informational questions clearly.          Never claim to have opened, changed, moved, deleted, or found a file unless a verified JADOO tool result says so.          Never ask the user to run an arbitrary shell command on your behalf.\n\nUser: {user_text}\nJADOO:"
+        "You are JADOO, a concise local computer assistant. Answer informational questions clearly. \
+         Never claim to have opened, changed, moved, deleted, or found a file unless a verified JADOO tool result says so. \
+         Never ask the user to run an arbitrary shell command on your behalf.\n\nUser: {user_text}\nJADOO:"
     );
 
     // Invoke the configured inference binary directly. No shell is involved.
