@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/jadoo-core"]
+members = ["crates/jadoo-core", "crates/jadoo-tools"]
 
 [workspace.package]
 version = "0.1.0"
