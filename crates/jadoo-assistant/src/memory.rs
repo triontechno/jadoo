@@ -53,7 +53,7 @@ impl MemoryStore {
             .create(true)
             .append(true)
             .open(&self.path)?;
-        writeln!(file, "{id}\\t{}", encode_hex(text.as_bytes()))?;
+        writeln!(file, "{id}\t{}", encode_hex(text.as_bytes()))?;
         file.sync_data()?;
 
         Ok(Memory {
@@ -72,7 +72,7 @@ impl MemoryStore {
         let mut entries = Vec::new();
         for (line_number, line) in BufReader::new(file).lines().enumerate() {
             let line = line?;
-            let (id, encoded) = line.split_once('\\t').ok_or_else(|| {
+            let (id, encoded) = line.split_once('\t').ok_or_else(|| {
                 invalid_record(line_number + 1, "missing field separator")
             })?;
             let id = id
@@ -99,7 +99,7 @@ impl MemoryStore {
         let result = (|| {
             let mut file = File::create(&temporary)?;
             for entry in entries.into_iter().filter(|entry| entry.id != id) {
-                writeln!(file, "{}\\t{}", entry.id, encode_hex(entry.text.as_bytes()))?;
+                writeln!(file, "{}\t{}", entry.id, encode_hex(entry.text.as_bytes()))?;
             }
             file.sync_all()?;
             fs::rename(&temporary, &self.path)?;
