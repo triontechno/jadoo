@@ -37,6 +37,14 @@ JADOO> Found 2 matching file(s).
 
 The runtime returns actual paths from the selected directory. It does not inspect file contents or image pixels.
 
+Persistent memory is opt-in and stored only at the file path you choose:
+
+```sh
+cargo run --release -p jadoo -- --memory ./jadoo-memory.db
+```
+
+In the CLI, use `/remember <note>`, `/memories`, and `/forget <id>`. Entries persist across runs; nothing is saved unless you explicitly use `/remember`.
+
 To enable local language-model inference, install a compatible `llama.cpp` build and provide a GGUF model:
 
 ```sh
