@@ -1,0 +1,76 @@
+# JADOO Architecture
+
+**Status:** Initial architecture baseline  
+**Scope:** Design contract for the first implementation stages
+
+## Product boundary
+
+JADOO is an assistant for LUX OS, not just a conversational interface. It accepts natural-language requests, resolves them into supported capabilities, obtains real information from the host, and presents results. It may perform state-changing actions only through permission-aware adapters.
+
+The language model is one component in this system. It is not the authority for file access, permissions, or claims about host state.
+
+## Component model
+
+| Component | Responsibility | Initial implementation boundary |
+|---|---|---|
+| Interaction | Text and voice input/output | Input adapters and response rendering |
+| Orchestrator | Request lifecycle and component coordination | Rust service |
+| Intelligence | Intent understanding and language generation | Replaceable model interface |
+| Vision | Image embeddings and visual matching | Separate encoder/index interface |
+| Retrieval | File metadata, document, and visual search | Search adapters returning verified records |
+| Tool runtime | Executes supported operations | Explicit tool registry and authorization |
+| Memory | Conversation context and approved preferences | Separate, user-controlled storage |
+| OS integration | LUX services and host APIs | Narrow platform adapters |
+
+## Request lifecycle
+
+1. Receive text, voice transcript, or a supported system event.
+2. Normalize it into an `AssistantRequest`.
+3. Determine intent and the capabilities needed.
+4. Ask the relevant retrieval or tool adapter for data.
+5. Authorize the invocation before execution.
+6. Request per-invocation confirmation for mutating operations.
+7. Return an `AssistantResponse` containing only verified results.
+
+The first implementation will use a text input path. Voice, model inference, vision, and OS adapters will be added behind stable interfaces rather than coupled into the initial core.
+
+## Security model
+
+- Tools declare their required capabilities and whether they are read-only or mutating.
+- A tool cannot run without every required capability.
+- Mutating operations require explicit confirmation for that invocation.
+- Confirmation does not grant a missing capability.
+- Model output is untrusted input. It must never be executed as a shell command.
+- File and system operations must use narrow adapters with validated arguments.
+- Results must originate from the host or a verifiable tool result; never fabricate paths, previews, or completion claims.
+
+The initial `jadoo-core` crate implements the shared authorization decision contract. It does not itself execute tools or manage OS permissions.
+
+## Model strategy
+
+Initial target: **100M–300M parameters**, with **8 GB RAM** as the minimum hardware design target. These are targets to validate through profiling, not established guarantees.
+
+The language model must remain replaceable. Visual discovery requires a dedicated image encoder and index; the language model alone is not expected to identify image contents reliably.
+
+Model training, tokenizer selection, inference backend, quantization format, and model file format remain open decisions until benchmarked.
+
+## Binary and ternary computing
+
+JADOO preserves binary compatibility at hardware, device, storage, and operating-system boundaries. Ternary representations may be explored inside model weights or compute kernels only where benchmarks demonstrate a worthwhile advantage over binary baselines.
+
+## Initial implementation sequence
+
+1. **Core contracts:** request/response types and capability authorization.
+2. **Tool runtime:** registry, dispatch, and test adapters.
+3. **Local search:** indexed file metadata and verified search results.
+4. **Assistant orchestration:** route requests to tools and render structured results.
+5. **Model integration:** add a replaceable inference interface and evaluate candidate models.
+6. **Vision and voice:** independent visual retrieval and speech adapters.
+7. **LUX integration:** native service boundaries and permission integration.
+
+## Non-goals for the first milestone
+
+- No custom kernel.
+- No unrestricted shell execution.
+- No assumption that the language model can directly access the filesystem.
+- No claim of production-ready voice, vision, or autonomous actions.
