@@ -116,7 +116,6 @@ fn run() -> Result<(), String> {
     Ok(())
 }
 
-
 fn handle_memory_command(text: &str, memory: Option<&MemoryStore>) -> bool {
     if let Some(note) = text.strip_prefix("/remember ") {
         match memory {
