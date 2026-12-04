@@ -55,7 +55,7 @@ fn run() -> Result<(), String> {
         print!("You> ");
         io::stdout().flush().map_err(|error| error.to_string())?;
         let mut line = String::new();
-        if stdin.read_line(&mut line).map_err(|error| error.to_string())? == 0 {
+        if stdin\n            .read_line(&mut line)\n            .map_err(|error| error.to_string())?\n            == 0\n        {
             break;
         }
         let text = line.trim();
@@ -128,7 +128,7 @@ fn parse_args() -> Result<Config, String> {
                 config.model = Some(PathBuf::from(value));
             }
             "--llama-cli" => {
-                let value = args.next().ok_or("--llama-cli requires an executable path")?;
+                let value = args\n                    .next()\n                    .ok_or("--llama-cli requires an executable path")?;
                 config.llama_cli = PathBuf::from(value);
             }
             "--help" | "-h" => {
@@ -151,7 +151,7 @@ fn parse_args() -> Result<Config, String> {
     }
     if let Some(root) = &config.root {
         if !root.is_dir() {
-            return Err(format!("search root is not a directory: {}", root.display()));
+            return Err(format!(\n                "search root is not a directory: {}",\n                root.display()\n            ));
         }
     }
     Ok(config)
