@@ -1,0 +1,12 @@
+[package]
+name = "jadoo-assistant"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+jadoo-core = { path = "../jadoo-core" }
+jadoo-tools = { path = "../jadoo-tools" }
+
+[lints]
+workspace = true
