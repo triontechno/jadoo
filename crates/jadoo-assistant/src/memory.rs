@@ -151,7 +151,8 @@ fn decode_hex(encoded: &str) -> Result<Vec<u8>, &'static str> {
         return Err("hex data has an odd length");
     }
     let mut bytes = Vec::with_capacity(encoded.len() / 2);
-    for pair in encoded.as_bytes().chunks_exact(2) {
+    let (pairs, _) = encoded.as_bytes().as_chunks::<2>();
+    for pair in pairs {
         let high = hex_value(pair[0]).ok_or("hex data contains an invalid digit")?;
         let low = hex_value(pair[1]).ok_or("hex data contains an invalid digit")?;
         bytes.push((high << 4) | low);
