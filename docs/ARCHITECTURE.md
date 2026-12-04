@@ -32,7 +32,7 @@ The language model is one component in this system. It is not the authority for 
 6. Request per-invocation confirmation for mutating operations.
 7. Return an `AssistantResponse` containing only verified results.
 
-The first implementation uses a text-oriented tool input contract. Voice, model inference, vision, and OS adapters will be added behind stable interfaces rather than coupled into the core.
+The first implementation uses a text-oriented tool input contract. The `jadoo-assistant` crate now recognizes a small set of explicit file-search phrases, dispatches only to the registered `files.search` tool, and returns verified artifacts with request correlation. Unsupported requests fail closed with a clarification response. This deterministic parser is not a language model and does not yet understand arbitrary natural language. Voice, model inference, vision, and OS adapters remain separate future components.
 
 ## Tool runtime
 
@@ -77,7 +77,7 @@ JADOO preserves binary compatibility at hardware, device, storage, and operating
 1. **Core contracts:** request/response types and capability authorization.
 2. **Tool runtime:** registry, dispatch, and authorization-aware execution. Implemented in this milestone.
 3. **Local search:** first bounded filename-search adapter. Implemented in this milestone; content and visual indexing remain future work.
-4. **Assistant orchestration:** route natural-language requests to tools and render structured results.
+4. **Assistant orchestration:** implemented a deterministic text intent parser and request runtime for bounded file-name search. This is a narrow baseline, not general natural-language understanding or an LLM.
 5. **Model integration:** add a replaceable inference interface and evaluate candidate models.
 6. **Vision and voice:** independent visual retrieval and speech adapters.
 7. **LUX integration:** native service boundaries and permission integration.
