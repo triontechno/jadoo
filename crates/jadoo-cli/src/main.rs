@@ -5,7 +5,7 @@ use std::{
     process::Command,
 };
 
-use jadoo_assistant::{AssistantRuntime, Intent, understand_text};
+use jadoo_assistant::{AssistantRuntime, Intent, MemoryStore, understand_text};
 use jadoo_core::{AssistantRequest, Capability, InputSource, PermissionSet, ResponseStatus};
 
 struct Config {
@@ -13,6 +13,7 @@ struct Config {
     allow_read: bool,
     model: Option<PathBuf>,
     llama_cli: PathBuf,
+    memory: Option<PathBuf>,
 }
 
 fn main() {
@@ -49,6 +50,7 @@ fn run() -> Result<(), String> {
         println!("Local model: not configured (filename search remains available)");
     }
 
+    let memory = config.memory.as_ref().map(MemoryStore::new);
     let stdin = io::stdin();
     let mut request_number = 0_u64;
     loop {
@@ -67,6 +69,9 @@ fn run() -> Result<(), String> {
             break;
         }
         if text.is_empty() {
+            continue;
+        }
+        if handle_memory_command(text, memory.as_ref()) {
             continue;
         }
 
@@ -111,6 +116,51 @@ fn run() -> Result<(), String> {
     Ok(())
 }
 
+
+fn handle_memory_command(text: &str, memory: Option<&MemoryStore>) -> bool {
+    if let Some(note) = text.strip_prefix("/remember ") {
+        match memory {
+            Some(store) => match store.remember(note) {
+                Ok(entry) => println!("JADOO> Saved memory #{}.", entry.id),
+                Err(error) => println!("JADOO> Could not save memory: {error}"),
+            },
+            None => println!("JADOO> Memory is disabled. Restart with --memory <file>."),
+        }
+        return true;
+    }
+
+    if text == "/memories" {
+        match memory {
+            Some(store) => match store.list() {
+                Ok(entries) if entries.is_empty() => println!("JADOO> No saved memories."),
+                Ok(entries) => {
+                    for entry in entries {
+                        println!("  #{}  {}", entry.id, entry.text);
+                    }
+                }
+                Err(error) => println!("JADOO> Could not read memories: {error}"),
+            },
+            None => println!("JADOO> Memory is disabled. Restart with --memory <file>."),
+        }
+        return true;
+    }
+
+    if let Some(id) = text.strip_prefix("/forget ") {
+        match (memory, id.trim().parse::<u64>()) {
+            (Some(store), Ok(id)) => match store.forget(id) {
+                Ok(true) => println!("JADOO> Forgot memory #{id}."),
+                Ok(false) => println!("JADOO> Memory #{id} does not exist."),
+                Err(error) => println!("JADOO> Could not forget memory: {error}"),
+            },
+            (None, _) => println!("JADOO> Memory is disabled. Restart with --memory <file>."),
+            (_, Err(_)) => println!("JADOO> Usage: /forget <memory-id>"),
+        }
+        return true;
+    }
+
+    false
+}
+
 fn parse_args() -> Result<Config, String> {
     let mut args = env::args().skip(1);
     let mut config = Config {
@@ -118,6 +168,7 @@ fn parse_args() -> Result<Config, String> {
         allow_read: false,
         model: None,
         llama_cli: PathBuf::from("llama-cli"),
+        memory: None,
     };
 
     while let Some(argument) = args.next() {
@@ -131,6 +182,10 @@ fn parse_args() -> Result<Config, String> {
                 let value = args.next().ok_or("--model requires a GGUF model path")?;
                 config.model = Some(PathBuf::from(value));
             }
+            "--memory" => {
+                let value = args.next().ok_or("--memory requires a file path")?;
+                config.memory = Some(PathBuf::from(value));
+            }
             "--llama-cli" => {
                 let value = args
                     .next()
@@ -139,7 +194,7 @@ fn parse_args() -> Result<Config, String> {
             }
             "--help" | "-h" => {
                 println!(
-                    "Usage: jadoo [--root DIR --allow-read] [--model FILE.gguf] [--llama-cli PATH]"
+                    "Usage: jadoo [--root DIR --allow-read] [--model FILE.gguf] [--llama-cli PATH] [--memory FILE]"
                 );
                 println!(
                     "File search is limited to the explicit root. Mutating tools are not enabled."
