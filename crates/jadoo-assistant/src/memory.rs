@@ -72,14 +72,14 @@ impl MemoryStore {
         let mut entries = Vec::new();
         for (line_number, line) in BufReader::new(file).lines().enumerate() {
             let line = line?;
-            let (id, encoded) = line.split_once('\t').ok_or_else(|| {
-                invalid_record(line_number + 1, "missing field separator")
-            })?;
+            let (id, encoded) = line
+                .split_once('\t')
+                .ok_or_else(|| invalid_record(line_number + 1, "missing field separator"))?;
             let id = id
                 .parse::<u64>()
                 .map_err(|_| invalid_record(line_number + 1, "invalid memory ID"))?;
-            let bytes = decode_hex(encoded)
-                .map_err(|message| invalid_record(line_number + 1, message))?;
+            let bytes =
+                decode_hex(encoded).map_err(|message| invalid_record(line_number + 1, message))?;
             let text = String::from_utf8(bytes)
                 .map_err(|_| invalid_record(line_number + 1, "memory text is not UTF-8"))?;
             entries.push(Memory { id, text });
@@ -113,7 +113,11 @@ impl MemoryStore {
     }
 
     fn ensure_parent(&self) -> io::Result<()> {
-        if let Some(parent) = self.path.parent().filter(|parent| !parent.as_os_str().is_empty()) {
+        if let Some(parent) = self
+            .path
+            .parent()
+            .filter(|parent| !parent.as_os_str().is_empty())
+        {
             fs::create_dir_all(parent)?;
         }
         Ok(())
@@ -121,10 +125,7 @@ impl MemoryStore {
 }
 
 fn temporary_path(path: &Path) -> PathBuf {
-    let name = path
-        .file_name()
-        .unwrap_or_default()
-        .to_string_lossy();
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
     path.with_file_name(format!(".{name}.{}.tmp", std::process::id()))
 }
 
@@ -179,10 +180,8 @@ mod tests {
     impl TestStore {
         fn new() -> Self {
             let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
-            let path = std::env::temp_dir().join(format!(
-                "jadoo-memory-{}-{id}.db",
-                std::process::id()
-            ));
+            let path =
+                std::env::temp_dir().join(format!("jadoo-memory-{}-{id}.db", std::process::id()));
             Self(path)
         }
     }
