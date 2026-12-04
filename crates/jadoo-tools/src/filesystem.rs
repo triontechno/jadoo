@@ -50,8 +50,8 @@ impl Tool for LocalFileSearch {
         let mut artifacts = Vec::new();
 
         while let Some(directory) = pending.pop() {
-            let entries = fs::read_dir(&directory)
-                .map_err(|error| ToolError::Io(error.to_string()))?;
+            let entries =
+                fs::read_dir(&directory).map_err(|error| ToolError::Io(error.to_string()))?;
 
             for entry in entries {
                 let entry = entry.map_err(|error| ToolError::Io(error.to_string()))?;
@@ -135,10 +135,8 @@ mod tests {
     impl TestDirectory {
         fn new() -> Self {
             let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
-            let path = std::env::temp_dir().join(format!(
-                "jadoo-file-search-{}-{id}",
-                std::process::id()
-            ));
+            let path =
+                std::env::temp_dir().join(format!("jadoo-file-search-{}-{id}", std::process::id()));
             fs::create_dir_all(path.join("nested")).unwrap();
             fs::write(path.join("nested").join("JohnSmile.png"), b"image").unwrap();
             fs::write(path.join("notes.txt"), b"notes").unwrap();
@@ -171,10 +169,7 @@ mod tests {
             Path::new(&result.artifacts[0].location),
             directory.0.join("nested").join("JohnSmile.png")
         );
-        assert_eq!(
-            result.artifacts[0].media_type.as_deref(),
-            Some("image/png")
-        );
+        assert_eq!(result.artifacts[0].media_type.as_deref(), Some("image/png"));
     }
 
     #[test]
