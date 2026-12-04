@@ -2,84 +2,77 @@
 
 **A native AI assistant for LUX OS.**
 
-JADOO is an assistant-first AI project designed to help people interact with their computer through natural language and voice. Rather than acting only as a chatbot, JADOO aims to understand requests, find information on the device, present useful results, and carry out approved system actions.
+JADOO is an assistant-first AI project designed to help people interact with their computer through natural language and voice. It aims to understand requests, find information on the device, present useful results, and carry out approved system actions.
 
-> “Find that photo with John's awkward smile.”
->
-> JADOO should find the matching image, show a real preview, and provide its filename and exact location.
+## Current implementation
 
-## Project status
+The repository contains a Rust workspace with:
+- Core request/response contracts and capability-based authorization.
+- A permission-aware tool registry and bounded local filename search.
+- A deterministic assistant orchestrator for file-search requests.
+- An interactive CLI with optional local GGUF inference through `llama.cpp`.
 
-**Status:** Early development
+The CLI is an early development interface, not a finished desktop assistant. Filename search is implemented; semantic photo search, speech interaction, persistent memory, and native LUX OS services are not yet implemented. A GGUF model must be supplied separately; this repository does not yet contain trained JADOO weights.
 
-The repository has been created and the architecture is being defined. The capabilities below describe the project direction; they are **goals, not claims that these features are already implemented**. There are no release binaries or installation instructions yet.
+## Build and run
 
-## Goals
+Requires a stable Rust toolchain.
 
-- **Natural interaction:** understand everyday language, with voice as a first-class interface.
-- **Useful computer assistance:** search files and documents, locate images by visual content, and surface relevant information.
-- **Real results:** show actual file previews, filenames, and paths rather than fabricated results.
-- **Controlled actions:** perform supported system and application actions only with appropriate permissions and user approval.
-- **Efficient operation:** target modest hardware while balancing local processing and model capability.
-- **Native integration:** work as an OS assistant, not just as a standalone chat window.
+```sh
+cargo build --release -p jadoo
+```
+
+Search filenames only within a directory you explicitly select:
+
+```sh
+cargo run --release -p jadoo -- --root ~/Downloads --allow-read
+```
+
+Then type a request such as:
+
+```text
+You> Hey Jadoo, find invoice
+JADOO> Found 2 matching file(s).
+```
+
+The runtime returns actual paths from the selected directory. It does not inspect file contents or image pixels.
+
+To enable local language-model inference, install a compatible `llama.cpp` build and provide a GGUF model:
+
+```sh
+cargo run --release -p jadoo -- --model /path/to/model.gguf
+```
+
+If the executable is not named `llama-cli` or is not on `PATH`, pass `--llama-cli /path/to/llama-cli`. Model inference answers general informational questions; it does not grant tools or perform operating-system actions.
 
 ## Initial design targets
 
-| Area | Current target |
+| Area | Target |
 |---|---|
 | Model size | 100M–300M parameters |
 | Minimum memory target | 8 GB RAM |
 | Primary environment | LUX OS |
 | Interaction | Natural language and voice |
-| Architecture | Modular assistant with separate language, vision, search, and action components |
+| Architecture | Modular language, vision, search, action, and memory components |
 
-These are initial engineering targets, not verified minimum system requirements. Actual requirements will be established through implementation and benchmarking.
+These are engineering targets, not verified hardware guarantees.
 
-## High-level architecture
+## Architecture and security
 
-JADOO is expected to be composed of independently testable components:
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for component boundaries and [docs/MODEL_TRAINING.md](docs/MODEL_TRAINING.md) for the model training strategy.
 
-1. **Interaction layer** — voice input, speech recognition, text input, and speech output.
-2. **Intelligence layer** — language model, intent understanding, reasoning, and conversation context.
-3. **Vision layer** — image understanding and visual embeddings for image discovery.
-4. **Search layer** — indexing and retrieval across files, documents, metadata, and visual content.
-5. **Action layer** — permission-controlled tools for applications and operating-system operations.
-6. **Memory layer** — conversation context and user-approved preferences.
-7. **OS integration layer** — native services and interfaces exposed through controlled system APIs.
+JADOO does not execute model-generated shell commands. Tools are explicitly registered, permissions are checked before execution, and filesystem search is confined to a caller-selected root. Mutating tools remain disabled until implemented with per-action authorization and confirmation.
 
-A compact language model is not expected to perform every task by itself. In particular, visual file discovery will require dedicated image-processing and retrieval components in addition to language understanding.
+## Planned capabilities
 
-## Engineering principles
+- Semantic search across image pixels and document contents.
+- Speech-to-text and text-to-speech.
+- Persistent, user-controlled memory.
+- Native LUX OS integration.
+- A JADOO-specific model trained and evaluated for tool use.
 
-- **Safety by design:** no unrestricted privileged command execution. Actions must go through explicit, permission-aware interfaces.
-- **Truthful results:** never invent files, paths, previews, system state, or completed actions.
-- **Modularity:** keep model inference, indexing, tools, and OS integration separable.
-- **Measure before optimizing:** compare implementations against reliable baselines and retain optimizations only when they provide measurable benefits.
-- **Binary compatibility, selective ternary computing:** preserve conventional binary interfaces at hardware and OS boundaries. Explore ternary representations internally only where they provide a demonstrated advantage; do not force ternary into every component.
-
-## Example interactions
-
-These are intended use cases:
-
-- “Find the PDF I downloaded yesterday.”
-- “Show me photos of Dad at the beach.”
-- “Open the document I was editing last night.”
-- “Find the screenshot with the blue error message.”
-- “How much storage space do I have left?”
-- “Move these files into my Projects folder.”
-
-For actions that modify files or system settings, JADOO should request confirmation when appropriate and respect the user's permissions.
-
-## Development
-
-JADOO is under active design. The implementation language, model format, repository layout, training pipeline, and build process will be documented here as they are selected and validated.
-
-There are currently no supported build or run commands. Please do not treat proposed architecture notes as implemented interfaces.
-
-## Contributing
-
-The project is in its initial architecture phase. If you want to contribute, open an issue first to discuss the proposed change and its scope. Contributions should include tests for new behavior and should never weaken permission checks or fabricate system results.
+These are not represented as implemented until real integrations and tests exist.
 
 ## License
 
-No license has been selected yet. Until a license is added to this repository, all rights are reserved by the copyright holder.
+No license has been selected yet. Until a license is added, all rights are reserved by the copyright holder.
