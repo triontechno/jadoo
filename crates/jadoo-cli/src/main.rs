@@ -150,18 +150,18 @@ fn parse_args() -> Result<Config, String> {
         }
     }
 
-    if let Some(model) = &config.model {
-        if !model.is_file() {
-            return Err(format!("model file does not exist: {}", model.display()));
-        }
+    if let Some(model) = &config.model
+        && !model.is_file()
+    {
+        return Err(format!("model file does not exist: {}", model.display()));
     }
-    if let Some(root) = &config.root {
-        if !root.is_dir() {
-            return Err(format!(
-                "search root is not a directory: {}",
-                root.display()
-            ));
-        }
+    if let Some(root) = &config.root
+        && !root.is_dir()
+    {
+        return Err(format!(
+            "search root is not a directory: {}",
+            root.display()
+        ));
     }
     Ok(config)
 }
