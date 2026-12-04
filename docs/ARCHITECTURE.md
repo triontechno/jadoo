@@ -1,7 +1,7 @@
 # JADOO Architecture
 
-**Status:** Initial architecture baseline  
-**Scope:** Design contract for the first implementation stages
+**Status:** Initial implementation architecture  
+**Scope:** Core contracts and first tool-runtime milestone
 
 ## Product boundary
 
@@ -18,7 +18,7 @@ The language model is one component in this system. It is not the authority for 
 | Intelligence | Intent understanding and language generation | Replaceable model interface |
 | Vision | Image embeddings and visual matching | Separate encoder/index interface |
 | Retrieval | File metadata, document, and visual search | Search adapters returning verified records |
-| Tool runtime | Executes supported operations | Explicit tool registry and authorization |
+| Tool runtime | Executes supported operations | Explicit registry, dispatcher, and authorization |
 | Memory | Conversation context and approved preferences | Separate, user-controlled storage |
 | OS integration | LUX services and host APIs | Narrow platform adapters |
 
@@ -27,12 +27,25 @@ The language model is one component in this system. It is not the authority for 
 1. Receive text, voice transcript, or a supported system event.
 2. Normalize it into an `AssistantRequest`.
 3. Determine intent and the capabilities needed.
-4. Ask the relevant retrieval or tool adapter for data.
+4. Select a registered tool and validate its arguments.
 5. Authorize the invocation before execution.
 6. Request per-invocation confirmation for mutating operations.
 7. Return an `AssistantResponse` containing only verified results.
 
-The first implementation will use a text input path. Voice, model inference, vision, and OS adapters will be added behind stable interfaces rather than coupled into the initial core.
+The first implementation uses a text-oriented tool input contract. Voice, model inference, vision, and OS adapters will be added behind stable interfaces rather than coupled into the core.
+
+## Tool runtime
+
+The `jadoo-tools` crate provides a registry keyed by stable tool IDs, a `Tool` adapter contract, and an authorization-aware dispatcher. Duplicate IDs and unknown tools are rejected. A tool is not executed when required capabilities are missing, and mutating tools return a confirmation-required outcome until the current invocation is confirmed.
+
+The first adapter is `files.search`. It searches filenames recursively beneath an explicit caller-selected directory and returns actual paths and basic media types. It:
+- requires `ReadFiles`;
+- rejects empty queries and result limits outside 1–100;
+- does not follow symbolic links;
+- does not read file contents or image pixels;
+- does not search outside the selected root.
+
+This is a real filename search, not semantic image search. Finding a picture based on its visual contents (for example, a person's expression) still requires a dedicated image encoder, an index, and retrieval evaluation.
 
 ## Security model
 
@@ -42,9 +55,10 @@ The first implementation will use a text input path. Voice, model inference, vis
 - Confirmation does not grant a missing capability.
 - Model output is untrusted input. It must never be executed as a shell command.
 - File and system operations must use narrow adapters with validated arguments.
+- Filesystem adapters must enforce their declared root boundary and avoid following untrusted links.
 - Results must originate from the host or a verifiable tool result; never fabricate paths, previews, or completion claims.
 
-The initial `jadoo-core` crate implements the shared authorization decision contract. It does not itself execute tools or manage OS permissions.
+The core crate defines the shared authorization contract. The tools crate applies it before calling adapters. Neither crate grants host permissions by itself; the eventual host integration must supply the permission set.
 
 ## Model strategy
 
@@ -58,19 +72,20 @@ Model training, tokenizer selection, inference backend, quantization format, and
 
 JADOO preserves binary compatibility at hardware, device, storage, and operating-system boundaries. Ternary representations may be explored inside model weights or compute kernels only where benchmarks demonstrate a worthwhile advantage over binary baselines.
 
-## Initial implementation sequence
+## Implementation sequence
 
 1. **Core contracts:** request/response types and capability authorization.
-2. **Tool runtime:** registry, dispatch, and test adapters.
-3. **Local search:** indexed file metadata and verified search results.
-4. **Assistant orchestration:** route requests to tools and render structured results.
+2. **Tool runtime:** registry, dispatch, and authorization-aware execution. Implemented in this milestone.
+3. **Local search:** first bounded filename-search adapter. Implemented in this milestone; content and visual indexing remain future work.
+4. **Assistant orchestration:** route natural-language requests to tools and render structured results.
 5. **Model integration:** add a replaceable inference interface and evaluate candidate models.
 6. **Vision and voice:** independent visual retrieval and speech adapters.
 7. **LUX integration:** native service boundaries and permission integration.
 
-## Non-goals for the first milestone
+## Non-goals for this milestone
 
 - No custom kernel.
 - No unrestricted shell execution.
-- No assumption that the language model can directly access the filesystem.
-- No claim of production-ready voice, vision, or autonomous actions.
+- No automatic access to the entire filesystem; the caller supplies a search root.
+- No semantic image or document-content search.
+- No claim of production-ready voice, model inference, or autonomous actions.
