@@ -157,8 +157,7 @@ mod tests {
 
     #[test]
     fn mutating_tool_requires_per_invocation_confirmation() {
-        let permissions =
-            PermissionSet::new([Capability::ReadFiles, Capability::WriteFiles]);
+        let permissions = PermissionSet::new([Capability::ReadFiles, Capability::WriteFiles]);
 
         assert_eq!(
             authorize_tool(&file_move_tool(), &permissions, false),
