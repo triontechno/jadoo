@@ -1,6 +1,6 @@
 use std::{
     fs,
-    path::{Path, PathBuf},
+    path::Path,
 };
 
 use jadoo_core::{Artifact, Capability, ToolDescriptor, ToolEffect};
@@ -125,6 +125,7 @@ mod tests {
     use crate::{Tool, ToolInput};
     use std::{
         fs,
+        path::PathBuf,
         sync::atomic::{AtomicU64, Ordering},
     };
 
