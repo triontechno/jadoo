@@ -6,7 +6,7 @@
 
 use std::path::PathBuf;
 
-use jadoo_core::{AssistantRequest, AssistantResponse, Capability, PermissionSet, ResponseStatus};
+use jadoo_core::{AssistantRequest, AssistantResponse, PermissionSet, ResponseStatus};
 use jadoo_tools::{LocalFileSearch, ToolInput, ToolRegistry, ToolRun};
 
 /// A supported, normalized user intent.
@@ -135,7 +135,7 @@ impl AssistantRuntime {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jadoo_core::InputSource;
+    use jadoo_core::{Capability, InputSource};
     use std::{
         fs,
         sync::atomic::{AtomicU64, Ordering},
