@@ -10,7 +10,7 @@ JADOO is an assistant-first AI project designed to help people interact with the
 
 ## Project status
 
-<badge>Early development</badge>
+**Status:** Early development
 
 The repository has been created and the architecture is being defined. The capabilities below describe the project direction; they are **goals, not claims that these features are already implemented**. There are no release binaries or installation instructions yet.
 
