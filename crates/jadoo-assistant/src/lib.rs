@@ -6,10 +6,7 @@
 
 use std::path::PathBuf;
 
-use jadoo_core::{
-    AssistantRequest, AssistantResponse, Capability, PermissionSet,
-    ResponseStatus,
-};
+use jadoo_core::{AssistantRequest, AssistantResponse, Capability, PermissionSet, ResponseStatus};
 use jadoo_tools::{LocalFileSearch, ToolInput, ToolRegistry, ToolRun};
 
 /// A supported, normalized user intent.
@@ -107,12 +104,10 @@ impl AssistantRuntime {
                     max_results: self.max_results,
                 };
 
-                match self.registry.execute(
-                    "files.search",
-                    &input,
-                    &self.permissions,
-                    confirmed,
-                ) {
+                match self
+                    .registry
+                    .execute("files.search", &input, &self.permissions, confirmed)
+                {
                     Ok(ToolRun::Completed(output)) => AssistantResponse {
                         request_id: request.id.clone(),
                         message: output.message,
@@ -153,10 +148,8 @@ mod tests {
     impl TestDirectory {
         fn new() -> Self {
             let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
-            let path = std::env::temp_dir().join(format!(
-                "jadoo-assistant-{}-{id}",
-                std::process::id()
-            ));
+            let path =
+                std::env::temp_dir().join(format!("jadoo-assistant-{}-{id}", std::process::id()));
             fs::create_dir_all(&path).unwrap();
             fs::write(path.join("JohnSmile.png"), b"test image").unwrap();
             Self(path)
@@ -211,7 +204,11 @@ mod tests {
         assert_eq!(response.artifacts[0].name, "JohnSmile.png");
         assert_eq!(
             response.artifacts[0].location,
-            directory.0.join("JohnSmile.png").to_string_lossy().into_owned()
+            directory
+                .0
+                .join("JohnSmile.png")
+                .to_string_lossy()
+                .into_owned()
         );
     }
 
