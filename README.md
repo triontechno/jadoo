@@ -11,8 +11,9 @@ The repository contains a Rust workspace with:
 - A permission-aware tool registry and bounded local filename search.
 - A deterministic assistant orchestrator for file-search requests.
 - An interactive CLI with optional local GGUF inference through `llama.cpp`.
+- Opt-in persistent local memory with explicit save, list, and forget commands.
 
-The CLI is an early development interface, not a finished desktop assistant. Filename search is implemented; semantic photo search, speech interaction, persistent memory, and native LUX OS services are not yet implemented. A GGUF model must be supplied separately; this repository does not yet contain trained JADOO weights.
+The CLI is an early development interface, not a finished desktop assistant. Filename search and opt-in persistent memory are implemented; semantic photo search, speech interaction, and native LUX OS services are not yet implemented. A GGUF model must be supplied separately; this repository does not yet contain trained JADOO weights.
 
 ## Build and run
 
@@ -75,7 +76,6 @@ JADOO does not execute model-generated shell commands. Tools are explicitly regi
 
 - Semantic search across image pixels and document contents.
 - Speech-to-text and text-to-speech.
-- Persistent, user-controlled memory.
 - Native LUX OS integration.
 - A JADOO-specific model trained and evaluated for tool use.
 
