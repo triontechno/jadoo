@@ -7,7 +7,7 @@
 use std::path::PathBuf;
 
 use jadoo_core::{
-    Artifact, AssistantRequest, AssistantResponse, Capability, InputSource, PermissionSet,
+    AssistantRequest, AssistantResponse, Capability, InputSource, PermissionSet,
     ResponseStatus,
 };
 use jadoo_tools::{LocalFileSearch, ToolInput, ToolRegistry, ToolRun};
@@ -24,7 +24,10 @@ pub enum Intent {
 /// The parser does not execute model output or accept tool IDs from the user.
 /// It only recognizes a small, explicit set of file-search prefixes.
 pub fn understand_text(text: &str) -> Intent {
-    let normalized = text.trim();
+    let mut normalized = text.trim();
+    if normalized.to_ascii_lowercase().starts_with("hey jadoo, ") {
+        normalized = &normalized[11..];
+    }
     let lower = normalized.to_ascii_lowercase();
 
     let prefixes = [
